@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2026.12.1] - 2026-12-11
+
 - Fix download failing when wishlist name contains "/" or other invalid filename characters (#5)
 - Exclude shopping cart items from export (#4)
 
