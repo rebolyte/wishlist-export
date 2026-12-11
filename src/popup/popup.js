@@ -116,7 +116,7 @@ document.addEventListener('alpine:init', () => {
 
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const filename = `amazon-wishlist-${wishlistData.listName || 'export'}-${Date.now()}.csv`;
+      const filename = this.buildFilename(wishlistData.listName, 'csv');
 
       chrome.downloads.download({
         url: url,
@@ -140,7 +140,7 @@ document.addEventListener('alpine:init', () => {
       const jsonContent = JSON.stringify(formattedData, null, 2);
       const blob = new Blob([jsonContent], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const filename = `amazon-wishlist-${wishlistData.listName || 'export'}-${Date.now()}.json`;
+      const filename = this.buildFilename(wishlistData.listName, 'json');
 
       chrome.downloads.download({
         url: url,
@@ -332,7 +332,7 @@ ${wishlistData.items.map(item => `      <tr>
 
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
-      const filename = `amazon-wishlist-${wishlistData.listName || 'export'}-${Date.now()}.html`;
+      const filename = this.buildFilename(wishlistData.listName, 'html');
 
       chrome.downloads.download({
         url: url,
@@ -346,6 +346,15 @@ ${wishlistData.items.map(item => `      <tr>
           }
         });
       });
+    },
+
+    buildFilename(listName, ext) {
+      const safeName = (listName || '')
+        .replace(/[\\/:*?"<>|~\x00-\x1f]/g, '-')
+        .replace(/\s+/g, ' ')
+        .replace(/^[\s.-]+|[\s.-]+$/g, '')
+        .slice(0, 100) || 'export';
+      return `amazon-wishlist-${safeName}-${Date.now()}.${ext}`;
     },
 
     escapeHTML(str) {

@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Fix download failing when wishlist name contains "/" or other invalid filename characters (#5)
+
 ## [2026.01.3] - 2026-01-14
 
 - Update extension scopes
