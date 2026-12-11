@@ -12,6 +12,31 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 });
 
+const ITEM_SELECTORS = [
+  '[data-itemid]',
+  'li[data-id]',
+  '.g-item-sortable',
+  '[data-reposition-action-params]',
+  'li[role="listitem"]'
+];
+
+const CART_SELECTOR = '#nav-flyout-ewc, #ewc-content, [id^="ewc-"], [class*="ewc-"], #sc-active-cart, #nav-cart';
+
+function isCartElement(element) {
+  if (element.closest(CART_SELECTOR)) return true;
+  const link = element.querySelector('a[href*="ref=ewc_"]');
+  return !!link;
+}
+
+function getItemElements() {
+  const root = document.querySelector('#g-items, #wishlist-page') || document;
+  for (const selector of ITEM_SELECTORS) {
+    const items = Array.from(root.querySelectorAll(selector)).filter((el) => !isCartElement(el));
+    if (items.length > 0) return items;
+  }
+  return [];
+}
+
 // Main function to scroll and extract all wishlist items
 async function extractWishlistWithScrolling(sendResponse) {
   try {
@@ -46,20 +71,8 @@ async function scrollToLoadAllItems(progressCallback) {
     let scrollAttempts = 0;
     const maxScrollAttempts = 100; // Safety limit
 
-    const selectors = [
-      '[data-itemid]',
-      'li[data-id]',
-      '.g-item-sortable',
-      '[data-reposition-action-params]',
-      'li[role="listitem"]'
-    ];
-
     function getCurrentItemCount() {
-      for (const selector of selectors) {
-        const items = document.querySelectorAll(selector);
-        if (items.length > 0) return items.length;
-      }
-      return 0;
+      return getItemElements().length;
     }
 
     function scrollStep() {
@@ -133,20 +146,7 @@ function extractWishlistData() {
   const listNameEl = document.querySelector('#profile-list-name, h2[role="heading"], .wl-list-title');
   const listName = listNameEl ? listNameEl.textContent.trim() : 'wishlist';
 
-  // Select all wishlist items - Amazon uses different selectors
-  const selectors = [
-    '[data-itemid]',
-    'li[data-id]',
-    '.g-item-sortable',
-    '[data-reposition-action-params]',
-    'li[role="listitem"]'
-  ];
-
-  let itemElements = [];
-  for (const selector of selectors) {
-    itemElements = document.querySelectorAll(selector);
-    if (itemElements.length > 0) break;
-  }
+  const itemElements = getItemElements();
 
   console.log(`Found ${itemElements.length} items`);
 
